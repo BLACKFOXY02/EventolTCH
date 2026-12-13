@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body>
+    <nav th:replace="~{layouts/header :: navbar}"></nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Gestión de Usuarios</h2>
+        </div>
+
+        <!-- Mensajes -->
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>Número Control/RFC</th>
+                            <th>Email</th>
+                            <th>Tipo / Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${usuarios}">
+                            <td th:text="${u.idUsuario}"></td>
+                            <td th:text="${u.nombre + ' ' + u.apellidos}"></td>
+                            <td th:text="${u.numeroControlOrfc}"></td>
+                            <td th:text="${u.email}"></td>
+                            <td>
+								<span class="badge bg-info text-dark" 
+								      th:text="${u.tipoUsuario != null ? 'ROLE_' + u.tipoUsuario : 'SIN ROL'}">
+								</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/usuario/editar/{id}(id=${u.idUsuario})}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i> Editar / Rol
+                                </a>
+                                <a th:href="@{/usuario/eliminar/{id}(id=${u.idUsuario})}" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('¿Estás seguro de desactivar este usuario?');">
+                                    <i class="bi bi-trash"></i> Desactivar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Lista de Espacios</h2>
+            <a th:href="@{/espacio/nuevoespacio}" class="btn btn-primary btn-nuevo-espacio">
+                <i class="bi bi-plus-circle"></i> Nuevo Espacio
+            </a>
+        </div>
+
+        <div class="card shadow espacios-card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle tabla-espacios">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Foto</th>
+                                <th>Tipo</th>
+                                <th>Capacidad</th>
+                                <th>Aire Libre</th>
+                                <th>Estado</th>
+                                <th>Estatus</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="esp : ${listaEspacio}">
+                                <td th:text="${esp.idEspacio}"></td>
+                                <td th:text="${esp.nombre}"></td>
+                                <td>
+                                    <img th:if="${esp.fotoLugar != null && esp.fotoLugar != 'sinFoto.jpg'}"
+                                         th:src="@{/imagenes/{nombre}(nombre=${esp.fotoLugar})}"
+                                         alt="Foto" width="50" height="50" class="espacio-foto-mini">
+                                    <span th:if="${esp.fotoLugar == null || esp.fotoLugar == 'sinFoto.jpg'}">-</span>
+                                </td>
+                                <td th:text="${esp.tipo}"></td>
+                                <td th:text="${esp.capacidad}"></td>
+                                <td>
+                                    <span th:if="${esp.esAlAireLibre}" class="badge bg-info text-dark">Sí</span>
+                                    <span th:if="${!esp.esAlAireLibre}" class="badge bg-secondary">No</span>
+                                </td>
+                                <td th:text="${esp.estadoFisico}"></td>
+                                <td>
+                                    <span th:if="${esp.estatus == 1}" class="badge bg-success">ACTIVO</span>
+                                    <span th:if="${esp.estatus == 0}" class="badge bg-danger">INACTIVO</span>
+                                </td>
+                                <td class="text-center">
+                                    <!-- Botón Editar -->
+                                    <a th:href="@{/espacio/editar/{id}(id=${esp.idEspacio})}" class="btn btn-sm btn-primary" title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <!-- Botón Detalle -->
+                                    <a th:href="@{/espacio/detalle/{id}(id=${esp.idEspacio})}" class="btn btn-sm btn-info text-white" title="Ver Detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <!-- Botón Desactivar -->
+                                    <a th:href="@{/espacio/eliminar/{id}(id=${esp.idEspacio})}" class="btn btn-sm btn-danger" title="Desactivar"
+                                       onclick="return confirm('¿Estás seguro de desactivar este espacio?');">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+</body>
+</html>

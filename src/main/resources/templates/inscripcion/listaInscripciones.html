@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        
+        <!-- Alerta de ÉXITO -->
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Alerta de ERROR -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Inscripciones: <span th:text="${evento.titulo}" class="text-primary"></span></h2>
+           <a sec:authorize="hasAnyRole('ADMIN', 'ORGANIZADOR')" 
+			   th:href="@{/inscripcion/nueva/{id}(id=${evento.idEvento})}" class="btn btn-primary">
+			    <i class="bi bi-person-plus"></i> Nueva Inscripción
+			</a>
+        </div>
+
+        <!-- 1. Tabla de INSCRITOS -->
+        <h4 class="mt-4 text-success"><i class="bi bi-check-circle"></i> Personas Inscritas</h4>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Turno</th>
+                            <th>Asistente</th>
+                            <th>Fecha de Inscripción</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ins : ${inscripciones}" th:if="${ins.estado == 'INSCRITO'}">
+                            <td th:text="${ins.turno}"></td>
+                            <td>
+                                <span th:text="${ins.estudiante}"></span>
+                                <span class="badge bg-secondary ms-1" th:text="${ins.tipoAsistente}"></span>
+                            </td>
+                            <td th:text="${ins.fechaInscripcion}"></td>
+                            <td><span class="badge bg-success" th:text="${ins.estado}"></span></td>
+                            <td class="text-center">
+                                <a th:href="@{/inscripcion/cancelar/{id}(id=${ins.idInscripcion}, idEvento=${evento.idEvento})}" 
+                                   class="btn btn-sm btn-danger" onclick="return confirm('¿Cancelar inscripción? El lugar pasará al siguiente en lista de espera.');">
+                                    <i class="bi bi-x-circle"></i> Cancelar
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(inscripciones.?[estado == 'INSCRITO'])}">
+                            <td colspan="5" class="text-center text-muted">No hay personas inscritas aún.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. Tabla de LISTA DE ESPERA -->
+        <h4 class="mt-4 text-warning"><i class="bi bi-hourglass-split"></i> Lista de Espera</h4>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Turno</th>
+                            <th>Asistente</th>
+                            <th>Fecha de Registro</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ins : ${inscripciones}" th:if="${ins.estado == 'EN_LISTA_ESPERA'}">
+                            <td th:text="${ins.turno}"></td>
+                            <td>
+                                <span th:text="${ins.estudiante}"></span>
+                                <span class="badge bg-secondary ms-1" th:text="${ins.tipoAsistente}"></span>
+                            </td>
+                            <td th:text="${ins.fechaInscripcion}"></td>
+                            <td><span class="badge bg-warning text-dark" th:text="${ins.estado}"></span></td>
+                            <td class="text-center">
+                                <a th:href="@{/inscripcion/cancelar/{id}(id=${ins.idInscripcion}, idEvento=${evento.idEvento})}" 
+                                   class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Cancelar de la lista de espera?');">
+                                    <i class="bi bi-x-circle"></i> Cancelar
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(inscripciones.?[estado == 'EN_LISTA_ESPERA'])}">
+                            <td colspan="5" class="text-center text-muted">No hay nadie en lista de espera.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- TABLA DE SOLICITUDES PENDIENTES -->
+		<h4 class="mt-4 text-info"><i class="bi bi-person-exclamation"></i> Solicitudes de Invitados Pendientes</h4>
+		<div class="card shadow mb-4">
+		    <div class="card-body">
+		        <table class="table table-hover align-middle">
+		            <thead class="table-dark">
+		                <tr>
+		                    <th>Nombre del Invitado</th>
+		                    <th>Fecha de Solicitud</th>
+		                    <th class="text-center">Acciones</th>
+		                </tr>
+		            </thead>
+		            <tbody>
+		                <tr th:each="ins : ${inscripciones}" th:if="${ins.estado == 'PENDIENTE_APROBACION'}">
+		                    <td th:text="${ins.estudiante}"></td>
+		                    <td th:text="${ins.fechaInscripcion}"></td>
+		                    <td class="text-center">
+		                        <a th:href="@{/inscripcion/aprobar/{id}(id=${ins.idInscripcion})}" class="btn btn-sm btn-success">
+		                            <i class="bi bi-check-circle"></i> Aprobar
+		                        </a>
+		                        <a th:href="@{/inscripcion/rechazar/{id}(id=${ins.idInscripcion})}" class="btn btn-sm btn-danger"
+		                           onclick="return confirm('¿Rechazar esta solicitud?');">
+		                            <i class="bi bi-x-circle"></i> Rechazar
+		                        </a>
+		                    </td>
+		                </tr>
+		                <tr th:if="${#lists.isEmpty(inscripciones.?[estado == 'PENDIENTE_APROBACION'])}">
+		                    <td colspan="3" class="text-center text-muted">No hay solicitudes pendientes.</td>
+		                </tr>
+		            </tbody>
+		        </table>
+		    </div>
+		</div>
+		
+        <!-- 3. Tabla de CANCELADOS -->
+        <h4 class="mt-4 text-danger"><i class="bi bi-x-circle"></i> Historial de Cancelados</h4>
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table table-hover align-middle text-muted">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID Original</th>
+                            <th>Asistente</th>
+                            <th>Fecha de Registro</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ins : ${inscripciones}" th:if="${ins.estado == 'CANCELADO'}">
+                            <td th:text="${ins.idInscripcion}"></td>
+                            <td>
+                                <span th:text="${ins.estudiante}"></span>
+                                <span class="badge bg-secondary ms-1" th:text="${ins.tipoAsistente}"></span>
+                            </td>
+                            <td th:text="${ins.fechaInscripcion}"></td>
+                            <td><span class="badge bg-danger" th:text="${ins.estado}"></span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(inscripciones.?[estado == 'CANCELADO'])}">
+                            <td colspan="4" class="text-center text-muted">No hay cancelaciones registradas.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

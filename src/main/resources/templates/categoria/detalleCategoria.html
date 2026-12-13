@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">Detalle de la Categoría</h4>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>ID:</strong> <span th:text="${categoria.idCategoria}"></span></li>
+                            <li class="list-group-item"><strong>Nombre:</strong> <span th:text="${categoria.nombre}"></span></li>
+                            <li class="list-group-item"><strong>Descripción:</strong> <span th:text="${categoria.descripcion}"></span></li>
+                            <li class="list-group-item">
+                                <strong>Color:</strong> 
+                                <span th:text="${categoria.colorIdentificador}"></span>
+                                <span style="display:inline-block; width: 15px; height: 15px; border-radius: 50%; margin-left: 5px;" 
+                                      th:style="'background-color: ' + ${categoria.colorIdentificador} + ';'"></span>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Estado:</strong> 
+                                <span th:if="${categoria.estado == 1}" class="text-success">ACTIVO</span>
+                                <span th:if="${categoria.estado == 0}" class="text-danger">INACTIVO</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-footer text-end">
+                        <a th:href="@{/categoria/listacategoria}" class="btn btn-secondary">Volver a la lista</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+</body>
+</html>

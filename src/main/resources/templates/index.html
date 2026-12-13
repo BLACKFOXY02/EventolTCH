@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+    
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <!-- Clase "index-header" agregada -->
+        <div class="text-center mb-5 index-header">
+            <h1 class="display-4">Bienvenido a EventoITCH</h1>
+            <p class="lead text-muted">Consulta los próximos eventos del Instituto Tecnológico de Chilpancingo e inscríbete.</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-4" th:each="evt, iter : ${listaEvento}">
+                <!-- Clase "evento-card" agregada -->
+                <div class="card shadow h-100 evento-card">
+                    
+                    <img th:if="${evt.espacio.fotoLugar != null && evt.espacio.fotoLugar != 'sinFoto.jpg'}" 
+                         th:src="@{/imagenes/{nombre}(nombre=${evt.espacio.fotoLugar})}" 
+                         class="card-img-top" alt="Foto del lugar" style="height: 200px; object-fit: cover;">
+                    
+                    <div th:if="${evt.espacio.fotoLugar == null || evt.espacio.fotoLugar == 'sinFoto.jpg'}" 
+                         class="bg-secondary text-white d-flex align-items-center justify-content-center" 
+                         style="height: 200px;">
+                        <i class="bi bi-image" style="font-size: 3rem;"></i>
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold" th:text="${evt.titulo}"></h5>
+                        <p class="card-text text-muted" th:text="${evt.descripcion}"></p>
+                        
+                        <ul class="list-unstyled small">
+                            <li><i class="bi bi-tag-fill text-primary"></i> <span th:text="${evt.categoria.nombre}"></span></li>
+                            <li><i class="bi bi-geo-alt-fill text-primary"></i> <span th:text="${evt.espacio.nombre}"></span></li>
+                            <li><i class="bi bi-people-fill text-primary"></i> Cupo: <span th:text="${evt.cupoMaximo}"></span></li>
+                        </ul>
+                    </div>
+
+                    <div class="card-footer bg-white border-top-0 d-flex flex-column gap-2">
+                        
+                        <!-- CONDICIÓN ACTUALIZADA: Permite inscribirse en más estados -->
+                        <div th:if="${evt.estado == 'PROGRAMADO' or evt.estado == 'REPROGRAMADO' or evt.estado == 'CAMBIO_UBICACION' or evt.estado == 'MANTENIDO'}">
+                            
+                            <!-- BOTONES PARA NO LOGUEADOS -->
+                            <div sec:authorize="!isAuthenticated()" class="d-flex flex-column gap-2">
+                                <a th:href="@{/login}" class="btn btn-primary w-100">
+                                    <i class="bi bi-box-arrow-in-right"></i> Entrar para Inscribirse
+                                </a>
+                            </div>
+                            
+                            <!-- BOTONES PARA LOGUEADOS -->
+                            <div sec:authorize="isAuthenticated()">
+                                
+                                <!-- SI ES INVITADO -->
+                                <div sec:authorize="hasRole('INVITADO')">
+                                    
+                                    <a th:if="${misEventosIds == null || !misEventosIds.contains(evt.idEvento)}" 
+                                       th:href="@{/inscripcion/solicitar/{id}(id=${evt.idEvento})}" 
+                                       class="btn btn-info text-white w-100">
+                                        <i class="bi bi-person-badge"></i> Solicitar Entrada como Invitado
+                                    </a>
+                                    
+                                    <a th:if="${misEventosIds != null && misEventosIds.contains(evt.idEvento) && estadosInscripciones[evt.idEvento] == 'INSCRITO'}" 
+                                       th:href="@{/inscripcion/cancelar-index/{id}(id=${misInscripcionesIds[iter.index]})}" 
+                                       class="btn btn-danger w-100"
+                                       onclick="return confirm('¿Estás seguro de cancelar tu inscripción a este evento?');">
+                                        <i class="bi bi-x-circle"></i> Cancelar Inscripción
+                                    </a>
+
+                                    <span th:if="${misEventosIds != null && misEventosIds.contains(evt.idEvento) && estadosInscripciones[evt.idEvento] == 'PENDIENTE_APROBACION'}" class="badge bg-secondary w-100 py-2">
+                                        <i class="bi bi-hourglass-split"></i> Solicitud Enviada
+                                    </span>
+                                </div>
+
+                                <!-- SI NO ES INVITADO (Estudiante, Admin, Org, Docente): Flujo normal -->
+                                <div sec:authorize="!hasRole('INVITADO')">
+                                    <a th:if="${misEventosIds == null || !misEventosIds.contains(evt.idEvento)}" 
+                                       th:href="@{/inscripcion/auto-inscribir/{id}(id=${evt.idEvento})}" 
+                                       class="btn btn-success w-100">
+                                        <i class="bi bi-person-plus"></i> Inscribirme
+                                    </a>
+
+                                    <a th:if="${misEventosIds != null && misEventosIds.contains(evt.idEvento)}" 
+                                       th:href="@{/inscripcion/cancelar-index/{id}(id=${misInscripcionesIds[iter.index]})}" 
+                                       class="btn btn-danger w-100"
+                                       onclick="return confirm('¿Estás seguro de cancelar tu inscripción a este evento?');">
+                                        <i class="bi bi-x-circle"></i> Cancelar Inscripción
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- CANDADO PARA ESTADOS CERRADOS -->
+                        <span th:if="${evt.estado == 'CANCELADO' or evt.estado == 'FINALIZADO' or evt.estado == 'EN_RIESGO'}" 
+                              class="badge bg-secondary w-100 py-2">
+                            <i class="bi bi-lock-fill"></i> Cerrado
+                        </span>
+
+                        <a th:href="@{/evento/detalle/{id}(id=${evt.idEvento}, origen='index')}" class="btn btn-secondary w-100 mt-1">
+                            <i class="bi bi-eye"></i> Ver Detalle
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(listaEvento)}" class="alert alert-info text-center">
+            <i class="bi bi-calendar-x fs-1"></i>
+            <p class="mt-2">No hay eventos disponibles por el momento. ¡Vuelve pronto!</p>
+        </div>
+
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

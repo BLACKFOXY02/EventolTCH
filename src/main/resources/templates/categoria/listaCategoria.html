@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        
+        <!-- Mensaje de éxito al guardar -->
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Lista de Categorías</h2>
+            <a th:href="@{/categoria/nuevacategoria}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nueva Categoría
+            </a>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <table class="table table-hover table-striped align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Color</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Iteramos sobre la lista que envía el controlador -->
+                        <tr th:each="cat : ${listaCategoria}">
+                            <td th:text="${cat.idCategoria}"></td>
+                            <td>
+                                <!-- LA SOLUCIÓN: usamos th:style con !important y un div con tamaño fijo -->
+                                <div style="width: 25px; height: 25px; border-radius: 50%; border: 2px solid #666;" 
+                                     th:style="'background-color: ' + ${cat.colorIdentificador} + ' !important; width: 25px; height: 25px; border-radius: 50%; border: 2px solid #666;'">
+                                </div>
+                            </td>
+                            <td th:text="${cat.nombre}"></td>
+                            <td th:text="${cat.descripcion}"></td>
+                            <td>
+                                <!-- Validación del estatus (1 = ACTIVO, 0 = INACTIVO) -->
+                                <span th:if="${cat.estado == 1}" class="badge bg-success">ACTIVO</span>
+                                <span th:if="${cat.estado == 0}" class="badge bg-danger">INACTIVO</span>
+                            </td>
+                            <td class="text-center">
+                                <!-- Botón Detalle -->
+                                <a th:href="@{/categoria/detalle/{id}(id=${cat.idCategoria})}" class="btn btn-sm btn-info text-white" title="Ver Detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <!-- Botón Eliminar (Borrado Lógico) -->
+                                <a th:href="@{/categoria/eliminar/{id}(id=${cat.idCategoria})}" class="btn btn-sm btn-danger" title="Desactivar"
+                                   onclick="return confirm('¿Estás seguro de desactivar esta categoría?');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+</body>
+</html>

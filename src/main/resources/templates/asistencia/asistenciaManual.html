@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h4><i class="bi bi-person-lines-fill"></i> Asistencia Manual</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted text-center">Selecciona al alumno de la lista para registrar su asistencia.</p>
+                        
+                        <form th:action="@{/asistencia/registrar}" method="post">
+                            <input type="hidden" name="codigoHash" th:value="${codigoHash}">
+                            
+                            <div class="mb-3">
+                                <label for="nombreEstudiante" class="form-label">Alumno Inscrito:</label>
+                                <select class="form-select form-select-lg" id="nombreEstudiante" name="nombreEstudiante" required>
+                                    <option value="">Seleccione un alumno...</option>
+                                    <!-- Recorremos los inscritos -->
+                                    <option th:each="ins : ${inscritos}" 
+                                            th:if="${ins.estado == 'INSCRITO'}"
+                                            th:value="${ins.estudiante}" 
+                                            th:text="${ins.estudiante}">
+                                    </option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success btn-lg w-100">Registrar Asistencia</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

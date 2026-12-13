@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-9">
+                
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:if="${evento.estado == 'REPROGRAMADO'}" class="alert alert-warning">
+                    <i class="bi bi-info-circle-fill"></i> Este evento ha sido reprogramado. Al guardar, mantendrá ese estado.
+                </div>
+                <div th:if="${evento.estado == 'CAMBIO_UBICACION'}" class="alert alert-info">
+                    <i class="bi bi-info-circle-fill"></i> Este evento ha cambiado de ubicación. Al guardar, mantendrá ese estado.
+                </div>
+
+                <div class="card form-evento-card">
+                    <div class="card-header text-white form-evento-header">
+                        <h4 class="mb-0"><i class="bi bi-calendar-plus-fill"></i> <span th:text="${evento.idEvento != null ? 'Editar Evento' : 'Registrar Nuevo Evento'}"></span></h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="formEvento" th:action="@{/evento/guardar}" th:object="${evento}" method="post">
+                            
+                            <input type="hidden" th:field="*{idEvento}">
+                            <input type="hidden" name="estado" th:value="${evento.estado}">
+
+                            <div class="mb-3">
+                                <label for="titulo" class="form-label fw-bold text-secondary">Título del Evento:</label>
+                                <input type="text" class="form-control" id="titulo" th:field="*{titulo}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label fw-bold text-secondary">Descripción:</label>
+                                <textarea class="form-control" id="descripcion" th:field="*{descripcion}" rows="3" required></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="idCategoria" class="form-label fw-bold text-secondary">Categoría:</label>
+                                    <select class="form-select" id="idCategoria" name="idCategoria" required>
+                                        <option value="">Seleccione una categoría...</option>
+                                        <option th:each="cat : ${categorias}" 
+                                                th:value="${cat.idCategoria}" 
+                                                th:text="${cat.nombre}"
+                                                th:selected="${evento.categoria != null and evento.categoria.idCategoria == cat.idCategoria}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="idEspacio" class="form-label fw-bold text-secondary">Espacio:</label>
+                                    <select class="form-select" id="idEspacio" name="idEspacio" required onchange="cargarDatosEspacio()">
+                                        <option value="">Seleccione un espacio...</option>
+                                        <option th:each="esp : ${espacios}" 
+                                                th:value="${esp.idEspacio}" 
+                                                th:text="${esp.nombre}"
+                                                th:selected="${evento.espacio != null and evento.espacio.idEspacio == esp.idEspacio}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="idOrganizador" class="form-label fw-bold text-secondary">Organizador del Evento:</label>
+                                <select class="form-select" id="idOrganizador" name="idOrganizador" required>
+                                    <option value="">Seleccione al organizador...</option>
+                                    <option th:each="org : ${organizadores}" 
+                                            th:value="${org.idUsuario}" 
+                                            th:text="${org.nombre + ' ' + org.apellidos}"
+                                            th:selected="${evento.organizador != null and evento.organizador.idUsuario == org.idUsuario}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="alert alert-info py-2" id="panelInfoEspacio" style="display: none;">
+                                Capacidad máxima del lugar: <strong id="lblCapacidad"></strong> personas.
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="cupoMaximo" class="form-label fw-bold text-secondary">Cupo del Evento (Personas):</label>
+                                    <input type="number" class="form-control" id="cupoMaximo" th:field="*{cupoMaximo}" required min="1">
+                                </div>
+                                <div class="col-md-6 mb-3 d-flex align-items-center">
+                                    <div class="form-check mt-4">
+                                        <input class="form-check-input" type="checkbox" id="esAlAireLibre" th:field="*{esAlAireLibre}" readonly>
+                                        <label class="form-check-label fw-bold text-secondary" for="esAlAireLibre">¿Es al aire libre? (Automático)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="fechaInicio" class="form-label fw-bold text-secondary">Fecha Inicio:</label>
+                                    <input type="date" class="form-control" id="fechaInicio" name="fechaInicio" 
+                                           th:value="${evento.fechaInicio}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="fechaFin" class="form-label fw-bold text-secondary">Fecha Fin:</label>
+                                    <input type="date" class="form-control" id="fechaFin" name="fechaFin" 
+                                           th:value="${evento.fechaFin}" required>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="horaInicio" class="form-label fw-bold text-secondary">Hora Inicio:</label>
+                                    <input type="time" class="form-control" id="horaInicio" name="horaInicio" 
+                                           th:value="${agenda != null ? agenda.horaInicio : ''}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="horaFin" class="form-label fw-bold text-secondary">Hora Fin:</label>
+                                    <input type="time" class="form-control" id="horaFin" name="horaFin" 
+                                           th:value="${agendaFin != null ? agendaFin.horaFin : ''}" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+							    <label for="porcentajeAsistencia" class="form-label fw-bold text-secondary">Porcentaje de Asistencia para Constancia (%):</label>
+							    <select class="form-select" id="porcentajeAsistencia" name="porcentajeAsistencia" required>
+							        <option value="100" th:selected="${evento.porcentajeAsistencia == 100}">100% (Todos los días)</option>
+							        <option value="95" th:selected="${evento.porcentajeAsistencia == 95}">95%</option>
+							        <option value="80" th:selected="${evento.porcentajeAsistencia == 80}">80%</option>
+							    </select>
+							    <small class="text-muted">El alumno deberá cumplir este porcentaje de días para obtener su constancia.</small>
+							</div>
+
+                            <input type="hidden" th:field="*{estatus}" value="1">
+
+                            <hr class="my-4">
+
+                            <div class="d-flex justify-content-between align-items-center mt-4">
+                                <div>
+                                    <a th:href="@{/evento/listaevento}" class="btn btn-outline-secondary btn-cancelar-evento">Cancelar</a>
+                                    
+                                    <a th:if="${evento.idEvento != null and evento.estado != 'CANCELADO'}" 
+                                       th:href="@{/evento/cancelar/{id}(id=${evento.idEvento})}" 
+                                       class="btn btn-outline-danger ms-2 btn-cancelar-evento"
+                                       onclick="return confirm('¿Estás seguro de cancelar este evento? Se notificará a todos los inscritos.');">
+                                        <i class="bi bi-x-circle"></i> Cancelar Evento
+                                    </a>
+                                    
+                                    <a th:if="${evento.idEvento != null and evento.estado == 'CANCELADO'}" 
+                                       th:href="@{/evento/reactivar/{id}(id=${evento.idEvento})}" 
+                                       class="btn btn-outline-success ms-2 btn-cancelar-evento"
+                                       onclick="return confirm('¿Reactivar este evento? Volverá a estar PROGRAMADO.');">
+                                        <i class="bi bi-arrow-clockwise"></i> Reactivar Evento
+                                    </a>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-guardar-evento" 
+                                        th:text="${evento.idEvento != null ? 'Actualizar Evento' : 'Guardar y Agendar'}">
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+    <script th:inline="javascript">
+        function cargarDatosEspacio() {
+            var idEspacio = document.getElementById("idEspacio").value;
+            var panel = document.getElementById("panelInfoEspacio");
+            var lblCapacidad = document.getElementById("lblCapacidad");
+            var chkAireLibre = document.getElementById("esAlAireLibre");
+            var inputCupo = document.getElementById("cupoMaximo");
+
+            if (idEspacio === "") {
+                panel.style.display = "none";
+                chkAireLibre.checked = false;
+                return;
+            }
+
+            fetch('/espacio/obtenerDatos/' + idEspacio)
+                .then(response => response.json())
+                .then(data => {
+                    panel.style.display = "block";
+                    lblCapacidad.innerText = data.capacidad;
+                    chkAireLibre.checked = Boolean(data.esAlAireLibre);
+                    inputCupo.max = data.capacidad;
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            var selectEspacio = document.getElementById("idEspacio");
+            if (selectEspacio && selectEspacio.value !== "") {
+                cargarDatosEspacio();
+            }
+
+            var fechaInicio = document.getElementById("fechaInicio");
+            var fechaFin = document.getElementById("fechaFin");
+            
+            var hoy = new Date();
+            var dia = String(hoy.getDate()).padStart(2, '0');
+            var mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            var anio = hoy.getFullYear();
+            var fechaLocal = anio + '-' + mes + '-' + dia;
+            
+            fechaInicio.setAttribute("min", fechaLocal);
+            fechaFin.setAttribute("min", fechaLocal);
+
+            fechaInicio.addEventListener("change", function() {
+                fechaFin.setAttribute("min", this.value);
+                if(fechaFin.value < this.value) {
+                    fechaFin.value = this.value;
+                }
+            });
+
+            function bloquearFinesDeSemana(input) {
+                input.addEventListener("input", function() {
+                    var fecha = new Date(this.value + 'T00:00:00');
+                    var diaSemana = fecha.getDay();
+                    if (diaSemana === 0 || diaSemana === 6) {
+                        alert("No puedes seleccionar un fin de semana. (Solo el Administrador puede)");
+                        this.value = "";
+                    }
+                });
+            }
+
+            var esAdmin = /*[[${#authorization.expression('hasRole(''ADMIN'')')}]]*/ false;
+            
+            if (!esAdmin) {
+                bloquearFinesDeSemana(fechaInicio);
+                bloquearFinesDeSemana(fechaFin);
+            }
+
+            // Reactivar los selects antes de enviar para que viajen los datos
+            document.getElementById('formEvento').addEventListener('submit', function() {
+                document.getElementById('idCategoria').disabled = false;
+                document.getElementById('idEspacio').disabled = false;
+                document.getElementById('idOrganizador').disabled = false;
+                document.getElementById('porcentajeAsistencia').disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-bar-chart-fill text-primary"></i> Reportes de Asistencia</h2>
+            
+            <!-- BOTÓN PARA DESCARGAR PDF -->
+            <form th:action="@{/reporte/pdf}" method="post" target="_blank">
+                <input type="hidden" name="fechaInicio" th:value="${fechaInicio}">
+                <input type="hidden" name="fechaFin" th:value="${fechaFin}">
+                <input type="hidden" name="idEvento" th:value="${idEventoSeleccionado}">
+                <button type="submit" class="btn btn-danger btn-pdf">
+                    <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+                </button>
+            </form>
+        </div>
+        
+        <!-- Formulario de Filtros -->
+        <div class="card reporte-card shadow mb-4">
+            <div class="card-body">
+                <form th:action="@{/reporte/buscar}" method="post" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold text-secondary">Fecha Inicio:</label>
+                        <input type="date" name="fechaInicio" class="form-control" th:value="${fechaInicio}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold text-secondary">Fecha Fin:</label>
+                        <input type="date" name="fechaFin" class="form-control" th:value="${fechaFin}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-secondary">Evento (Opcional):</label>
+                        <select name="idEvento" class="form-select">
+                            <option value="">Todos los eventos</option>
+                            <option th:each="evt : ${eventos}" th:value="${evt.idEvento}" th:text="${evt.titulo}" 
+                                    th:selected="${idEventoSeleccionado == evt.idEvento}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- GRÁFICA (Chart.js) -->
+        <div class="card reporte-card shadow mb-4">
+            <div class="card-body">
+                <h5 class="text-center mb-4 fw-bold text-secondary">Resumen Gráfico</h5>
+                <canvas id="graficoReportes" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Resultados (Tabla) -->
+        <div class="card reporte-card shadow">
+            <div class="card-body">
+                <table class="table table-hover tabla-reportes">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Evento</th>
+                            <th>Fecha</th>
+                            <th>Total Inscritos</th>
+                            <th>Asistieron</th>
+                            <th>No Asistieron / En Curso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${resultados}">
+                            <td th:text="${r.tituloEvento}"></td>
+                            <td th:text="${r.fecha}"></td>
+                            <td><span class="badge bg-primary" th:text="${r.totalInscritos}"></span></td>
+                            <td><span class="badge bg-success" th:text="${r.totalAsistieron}"></span></td>
+                            <td><span class="badge bg-danger" th:text="${r.enCurso}"></span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(resultados)}">
+                            <td colspan="5" class="text-center text-muted py-4">No hay resultados para esta búsqueda.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+    <!-- SCRIPTS DE LA GRÁFICA -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            var ctx = document.getElementById('graficoReportes').getContext('2d');
+            
+            // Thymeleaf inyecta los datos de la lista en formato JSON
+            var labels = /*[[${resultados.![tituloEvento]}]]*/ [];
+            var inscritos = /*[[${resultados.![totalInscritos]}]]*/ [];
+            var asistieron = /*[[${resultados.![totalAsistieron]}]]*/ [];
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total Inscritos',
+                            data: inscritos,
+                            backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                            borderColor: 'rgba(13, 110, 253, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Asistieron',
+                            data: asistieron,
+                            backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                            borderColor: 'rgba(25, 135, 84, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+    </script>
+</body>
+</html>

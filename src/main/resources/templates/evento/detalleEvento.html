@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">Detalle del Evento</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            
+                            <div class="col-md-5 mb-4 text-center">
+                                <img th:if="${evento.espacio.fotoLugar != null && evento.espacio.fotoLugar != 'sinFoto.jpg'}" 
+                                     th:src="@{/imagenes/{nombre}(nombre=${evento.espacio.fotoLugar})}" 
+                                     class="img-fluid rounded shadow" 
+                                     alt="Foto del lugar" style="max-height: 300px; object-fit: cover;">
+                                <div th:if="${evento.espacio.fotoLugar == null || evento.espacio.fotoLugar == 'sinFoto.jpg'}" 
+                                     class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" 
+                                     style="height: 250px;">
+                                    <i class="bi bi-image" style="font-size: 3rem;"></i> Sin fotografía
+                                </div>
+                                <h5 class="mt-3 text-primary" th:text="${evento.espacio.nombre}"></h5>
+                            </div>
+
+                            <div class="col-md-7">
+                                <h3 class="mb-3" th:text="${evento.titulo}"></h3>
+                                <p class="text-muted" th:text="${evento.descripcion}"></p>
+                                
+                                <hr>
+                                
+                                <ul class="list-group list-group-flush mb-3">
+                                    <li class="list-group-item">
+                                        <i class="bi bi-tag-fill text-primary"></i> <strong>Categoría:</strong> 
+                                        <span th:text="${evento.categoria.nombre}"></span>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-calendar-event text-primary"></i> <strong>Fecha Inicio:</strong> 
+                                        <span th:if="${agenda != null}" th:text="${agenda.fecha}"></span>
+                                        <span th:if="${agenda == null}">No asignada</span>
+                                    </li>
+                                    <li class="list-group-item" th:if="${evento.fechaFin != null}">
+                                        <i class="bi bi-calendar-check-fill text-primary"></i> <strong>Fecha Fin:</strong> 
+                                        <span th:text="${evento.fechaFin}"></span>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-clock-fill text-primary"></i> <strong>Horario:</strong> 
+                                        <span th:if="${agenda != null}" th:text="${agenda.horaInicio} + ' - ' + ${agenda.horaFin}"></span>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-people-fill text-primary"></i> <strong>Cupo Máximo:</strong> 
+                                        <span th:text="${evento.cupoMaximo} + ' personas'"></span>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-cloud-sun-fill text-primary"></i> <strong>Al aire libre:</strong> 
+                                        <span th:text="${evento.esAlAireLibre} ? 'Sí' : 'No'"></span>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-info-circle-fill text-primary"></i> <strong>Estado actual:</strong> 
+                                        <span class="badge bg-primary" th:text="${evento.estado}"></span>
+                                    </li>
+                                </ul>
+
+                                <!-- SOLO EL NÚMERO DE INSCRITOS -->
+                                <div class="alert alert-success d-flex align-items-center" role="alert">
+                                    <i class="bi bi-person-check-fill fs-3 me-3"></i>
+                                    <div>
+                                        <h5 class="alert-heading mb-0">Inscritos actuales</h5>
+                                        <span class="fs-3 fw-bold" th:text="${totalInscritos}"></span> 
+                                        <span class="text-muted">/ <span th:text="${evento.cupoMaximo}"></span> (Cupo)</span>
+                                    </div>
+                                </div>
+                                
+									<!-- Botón dinámico: vuelve al index o a la lista según el origen -->
+									<a th:href="${origen == 'index' ? '/' : '/evento/listaevento'}" class="btn btn-secondary w-100 mt-3">
+									    <i class="bi bi-arrow-left"></i> 
+									    <span th:text="${origen == 'index' ? 'Volver al Inicio' : 'Volver a la Lista'}"></span>
+									</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

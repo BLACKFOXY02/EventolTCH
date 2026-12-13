@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white text-center">
+                        <h4><i class="bi bi-qr-code-scan"></i> Mi Asistencia</h4>
+                    </div>
+                    <div class="card-body text-center">
+                        <p class="lead">Haz clic en el botón para registrar tu asistencia automáticamente.</p>
+                        
+						<form th:action="@{/asistencia/registrar}" method="post">
+						    <input type="hidden" name="codigoHash" th:value="${codigoHash}">
+						    
+						    <input type="hidden" name="nombreEstudiante" th:value="${nombreAlumno}">
+						    
+						    <button type="submit" class="btn btn-success btn-lg w-100">
+						        <i class="bi bi-check-circle"></i> Registrar mi Asistencia
+						    </button>
+						</form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

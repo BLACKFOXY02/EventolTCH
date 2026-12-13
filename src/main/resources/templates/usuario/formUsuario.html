@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body>
+    <nav th:replace="~{layouts/header :: navbar}"></nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4>Editar Usuario</h4>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/usuario/guardar}" th:object="${usuario}" method="post">
+                            
+                            <input type="hidden" th:field="*{idUsuario}">
+                            <input type="hidden" th:field="*{estado}">
+                            <input type="hidden" th:field="*{nombre}">
+                            <input type="hidden" th:field="*{apellidos}">
+                            <input type="hidden" th:field="*{email}">
+                            <input type="hidden" th:field="*{numeroControlOrfc}">
+                            <input type="hidden" th:field="*{telefono}">
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Completo:</label>
+                                <input type="text" th:value="*{nombre + ' ' + apellidos}" class="form-control" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Número de Control / RFC:</label>
+                                <input type="text" th:value="*{numeroControlOrfc}" class="form-control" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email:</label>
+                                <input type="text" th:value="*{email}" class="form-control" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de Usuario (Actual):</label>
+                                <input type="text" th:value="*{tipoUsuario}" class="form-control" readonly>
+                            </div>
+                            
+                            <hr>
+                            <h5 class="text-primary">Cambiar Rol en el Sistema</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Rol (Permisos):</label>
+									<select name="nuevoRol" class="form-select" required>
+									    <option value="ESTUDIANTE" th:selected="${usuario.tipoUsuario == 'ESTUDIANTE'}">Estudiante</option>
+									    <option value="DOCENTE" th:selected="${usuario.tipoUsuario == 'DOCENTE'}">Docente</option>
+									    <option value="ORGANIZADOR" th:selected="${usuario.tipoUsuario == 'ORGANIZADOR'}">Organizador</option>
+									    <option value="ADMINISTRADOR" th:selected="${usuario.tipoUsuario == 'ADMINISTRADOR'}">Administrador</option>
+									</select>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">Actualizar Usuario</button>
+                            <a th:href="@{/usuario/lista}" class="btn btn-secondary w-100 mt-2">Cancelar</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

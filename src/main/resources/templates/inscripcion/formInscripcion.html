@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Inscripción Manual (Organizador)</h4>
+                    </div>
+                    <div class="card-body">
+                        
+                        <!-- NUEVO: ALERTA DE ERROR -->
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+
+                        <h5 class="text-center mb-4" th:text="${inscripcion.evento.titulo}"></h5>
+
+                        <form th:action="@{/inscripcion/guardar}" method="post">
+                            <input type="hidden" name="idEvento" th:value="${inscripcion.evento.idEvento}">
+                            <input type="hidden" id="tipoAsistente" name="tipoAsistente" value="INVITADO">
+
+                            <!-- Cuadro para escribir + flecha que muestra los nombres -->
+                            <div class="mb-3">
+                                <label for="estudiante" class="form-label">Nombre / Asistente:</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="estudiante" name="estudiante"
+                                           list="listaNombres" autocomplete="off" required
+                                           placeholder="Escribe un nombre o usa la flecha...">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnFlechaNombres"
+                                            title="Mostrar nombres">
+                                        &#9662;
+                                    </button>
+                                </div>
+
+                                <datalist id="listaNombres">
+                                    <option th:each="usr : ${listaUsuarios}"
+                                            th:value="${usr.nombre + ' ' + usr.apellidos + ' (' + usr.numeroControlOrfc + ')'}"
+                                            th:attr="data-tipo=${usr.tipoUsuario}">
+                                    </option>
+                                </datalist>
+                            </div>
+
+                            <!-- Cuadro que no se toca: muestra automáticamente qué es -->
+                            <div class="mb-3">
+                                <label for="tipoDetectadoVisible" class="form-label">Tipo detectado:</label>
+                                <input type="text" class="form-control bg-light" id="tipoDetectadoVisible"
+                                       value="INVITADO" readonly tabindex="-1">
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a th:href="@{/evento/listaevento}" class="btn btn-secondary">Cancelar</a>
+                                <button type="submit" class="btn btn-success">Inscribir</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const inputEstudiante = document.getElementById("estudiante");
+            const btnFlecha = document.getElementById("btnFlechaNombres");
+            const inputVisible = document.getElementById("tipoDetectadoVisible");
+            const inputHiddenTipo = document.getElementById("tipoAsistente");
+            const opciones = Array.from(document.querySelectorAll("#listaNombres option"));
+
+            const mapaTipos = new Map();
+            opciones.forEach(opt => {
+                const nombre = (opt.value || "").trim().toLowerCase();
+                const tipoRaw = (opt.getAttribute("data-tipo") || "").trim().toUpperCase();
+                if (nombre) {
+                    mapaTipos.set(nombre, tipoRaw);
+                }
+            });
+
+            function resolverClasificacion(tipoRaw, existeEnLista) {
+                if (!existeEnLista || !tipoRaw) {
+                    return { codigo: "INVITADO", etiqueta: "INVITADO" };
+                }
+                return { codigo: tipoRaw, etiqueta: tipoRaw };
+            }
+
+            function actualizarTipo() {
+                const texto = inputEstudiante.value.trim().toLowerCase();
+                if (!texto) {
+                    inputHiddenTipo.value = "INVITADO";
+                    inputVisible.value = "INVITADO";
+                    return;
+                }
+
+                const existe = mapaTipos.has(texto);
+                const tipoEncontrado = mapaTipos.get(texto);
+                const resultado = resolverClasificacion(tipoEncontrado, existe);
+                inputHiddenTipo.value = resultado.codigo;
+                inputVisible.value = resultado.etiqueta;
+            }
+
+            btnFlecha.addEventListener("click", function () {
+                inputEstudiante.focus();
+                if (typeof inputEstudiante.showPicker === "function") {
+                    try {
+                        inputEstudiante.showPicker();
+                    } catch (e) {
+                    }
+                }
+                inputEstudiante.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+
+            inputEstudiante.addEventListener("input", actualizarTipo);
+            inputEstudiante.addEventListener("change", actualizarTipo);
+            actualizarTipo();
+        });
+    </script>
+</body>
+</html>

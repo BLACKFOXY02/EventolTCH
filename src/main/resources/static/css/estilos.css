@@ -1,0 +1,800 @@
+.user-card {
+    display: flex;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.2); /* Fondo oscuro semitransparente */
+    border: 2px solid #ffd700; /* Borde dorado */
+    border-radius: 10px;
+    padding: 5px 15px;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.4); /* Brillo dorado */
+    transition: box-shadow 0.3s ease;
+}
+
+.user-card:hover {
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.8); /* Brillo más intenso al pasar el mouse */
+}
+
+.user-card i {
+    font-size: 1.5rem;
+    color: #ffd700; /* Ícono dorado */
+    margin-right: 10px;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.user-name {
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.user-role {
+    color: #ffd700; /* Texto del rol dorado */
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+
+/* =========================================
+   ESTILOS PARA EL LOGIN
+   ========================================= */
+.login-body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-header {
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0) !important;
+    border-bottom: none;
+    padding: 1.5rem;
+}
+
+.login-card .form-control {
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid #ced4da;
+}
+
+.login-card .form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    border-color: #0d6efd;
+}
+
+.login-btn {
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+}
+
+/* =========================================
+   ESTILOS PARA EL REGISTRO
+   ========================================= */
+.registro-body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+.registro-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.registro-header {
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+    background: linear-gradient(135deg, #198754, #20c997) !important;
+    border-bottom: none;
+    padding: 1.5rem;
+}
+
+.registro-card .form-control {
+    border-radius: 10px;
+    padding: 10px 15px;
+    border: 1px solid #ced4da;
+}
+
+.registro-card .form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    border-color: #198754;
+}
+
+.registro-btn {
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.registro-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(25, 135, 84, 0.4);
+}
+
+
+/* =========================================
+   ANIMACIONES PARA EL NAVBAR
+   ========================================= */
+
+/* Efecto de los enlaces (Hover) */
+.navbar-nav .nav-link {
+    position: relative;
+    transition: color 0.3s ease-in-out;
+    font-weight: 500;
+}
+
+.navbar-nav .nav-link:hover {
+    color: #0dcaf0 !important; /* Color celeste al pasar el mouse */
+}
+
+/* Barra animada debajo de los enlaces */
+.navbar-nav .nav-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 50%;
+    background-color: #0dcaf0;
+    transition: all 0.3s ease-in-out;
+    transform: translateX(-50%);
+}
+
+.navbar-nav .nav-link:hover::after {
+    width: 80%; /* La barra crece al 80% del ancho del texto */
+}
+
+/* Efecto para el botón de Cerrar Sesión */
+.navbar-nav .btn-outline-danger {
+    transition: all 0.3s ease;
+}
+
+.navbar-nav .btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
+    transform: scale(1.05);
+}
+
+/* =========================================
+   ESTILOS PARA EL INDEX (PÁGINA PRINCIPAL)
+   ========================================= */
+
+/* Animación para el título de bienvenida */
+.index-header h1 {
+    font-weight: 800;
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: fadeInDown 0.8s ease-out;
+}
+
+.index-header p {
+    animation: fadeInDown 1s ease-out;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Efecto de las tarjetas de eventos */
+.evento-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.evento-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Efecto de zoom en la imagen */
+.evento-card .card-img-top {
+    transition: transform 0.5s ease;
+}
+
+.evento-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+/* Estilo para los botones dentro de la tarjeta */
+.evento-card .btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.evento-card .btn:hover {
+    transform: scale(1.02);
+}
+
+/* =========================================
+   ESTILOS PARA EL PANEL DE CLIMA
+   ========================================= */
+
+/* Animación de entrada para las tarjetas de clima */
+.clima-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.clima-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Encabezado de la tarjeta */
+.clima-card .card-header {
+    border-bottom: none;
+    padding: 1.5rem 1rem;
+}
+
+.clima-card .card-header h5 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+/* Animación para el icono del clima actual */
+.clima-icon-anim {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Estilo para los botones de decisión */
+.clima-card .d-grid .btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.clima-card .d-grid .btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* =========================================
+   ESTILOS PARA EL MÓDULO DE REPORTES
+   ========================================= */
+
+/* Animación para las tarjetas de reportes */
+.reporte-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.reporte-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Efecto para los inputs de fecha y select */
+.reporte-card .form-control,
+.reporte-card .form-select {
+    border-radius: 10px;
+    padding: 10px 15px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.reporte-card .form-control:focus,
+.reporte-card .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Botón de Descargar PDF */
+.btn-pdf {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-pdf:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+}
+
+/* Estilo para la tabla de resultados */
+.tabla-reportes {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.tabla-reportes thead th {
+    background-color: #212529;
+    color: #fff;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    border: none;
+}
+
+.tabla-reportes tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.tabla-reportes tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* =========================================
+   ESTILOS PARA LA LISTA DE EVENTOS (ADMIN/ORG)
+   ========================================= */
+
+/* Animación de entrada para la tabla */
+.eventos-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Efecto hover para las filas de la tabla */
+.tabla-eventos tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.tabla-eventos tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.08);
+    transform: scale(1.005);
+}
+
+/* Botones de acción dentro de la tabla */
+.tabla-eventos .btn-sm {
+    border-radius: 6px;
+    margin: 0 2px;
+    transition: all 0.2s ease;
+}
+
+.tabla-eventos .btn-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Animación para el botón de "Nuevo Evento" */
+.btn-nuevo-evento {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-nuevo-evento:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+}
+
+
+/* =========================================
+   ESTILOS PARA EL FORMULARIO DE EVENTOS
+   ========================================= */
+
+/* Animación de entrada para la tarjeta */
+.form-evento-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Encabezado con degradado */
+.form-evento-header {
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0) !important;
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+    border-bottom: none;
+    padding: 1.5rem;
+}
+
+/* Estilo para los inputs y selects */
+.form-evento-card .form-control,
+.form-evento-card .form-select {
+    border-radius: 10px;
+    padding: 10px 15px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-evento-card .form-control:focus,
+.form-evento-card .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Botón principal */
+.btn-guardar-evento {
+    border-radius: 10px;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-guardar-evento:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(25, 135, 84, 0.4);
+}
+
+/* Botones de cancelar/reactivar */
+.btn-cancelar-evento {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-cancelar-evento:hover {
+    transform: scale(1.02);
+}
+
+/* Animación para el panel de capacidad */
+#panelInfoEspacio {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* =========================================
+   ESTILOS PARA EL MÓDULO DE CATEGORÍAS
+   ========================================= */
+
+/* ---------- Formulario de Categoría ---------- */
+
+/* Animación de entrada para la tarjeta */
+.categoria-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Encabezado con degradado (mismo azul-celeste que Eventos) */
+.categoria-header {
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0) !important;
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+    border-bottom: none;
+    padding: 1.5rem;
+}
+
+/* Inputs y textarea */
+.categoria-card .form-control {
+    border-radius: 10px;
+    padding: 10px 15px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.categoria-card .form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Input de color: que respete el redondeo */
+.categoria-card .form-control-color {
+    width: 100%;
+    height: 45px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+/* Botones del formulario */
+.btn-guardar-categoria {
+    border-radius: 10px;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-guardar-categoria:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(25, 135, 84, 0.4);
+}
+
+.btn-cancelar-categoria {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-cancelar-categoria:hover {
+    transform: scale(1.02);
+}
+
+/* ---------- Lista de Categorías ---------- */
+
+/* Tarjeta contenedora de la tabla */
+.categorias-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Filas con hover suave */
+.tabla-categorias tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.tabla-categorias tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.08);
+    transform: scale(1.005);
+}
+
+/* Circulito de color (reemplaza el style inline del HTML) */
+.categoria-color-dot {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    border: 2px solid #666;
+    display: inline-block;
+}
+
+/* Botones de acción */
+.tabla-categorias .btn-sm {
+    border-radius: 6px;
+    margin: 0 2px;
+    transition: all 0.2s ease;
+}
+
+.tabla-categorias .btn-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Botón "Nueva Categoría" */
+.btn-nueva-categoria {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-nueva-categoria:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+}
+
+
+/* =========================================
+   ESTILOS PARA EL MÓDULO DE ESPACIOS
+   ========================================= */
+
+/* ---------- Formulario de Espacio ---------- */
+
+/* Animación de entrada para la tarjeta */
+.espacio-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Encabezado con degradado */
+.espacio-header {
+    background: linear-gradient(135deg, #0d6efd, #0dcaf0) !important;
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+    border-bottom: none;
+    padding: 1.5rem;
+}
+
+/* Inputs, selects y file */
+.espacio-card .form-control,
+.espacio-card .form-select {
+    border-radius: 10px;
+    padding: 10px 15px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.espacio-card .form-control:focus,
+.espacio-card .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Botones del formulario */
+.btn-guardar-espacio {
+    border-radius: 10px;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-guardar-espacio:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(25, 135, 84, 0.4);
+}
+
+.btn-cancelar-espacio {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-cancelar-espacio:hover {
+    transform: scale(1.02);
+}
+
+/* ---------- Lista de Espacios ---------- */
+
+/* Tarjeta contenedora de la tabla */
+.espacios-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Filas con hover suave */
+.tabla-espacios tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.tabla-espacios tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.08);
+    transform: scale(1.005);
+}
+
+/* Miniatura de la foto */
+.espacio-foto-mini {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+/* Botones de acción */
+.tabla-espacios .btn-sm {
+    border-radius: 6px;
+    margin: 0 2px;
+    transition: all 0.2s ease;
+}
+
+.tabla-espacios .btn-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Botón "Nuevo Espacio" */
+.btn-nuevo-espacio {
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-nuevo-espacio:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+}
+
+
+/* =========================================
+   ESTILOS PARA EL MÓDULO DE CONSTANCIAS
+   ========================================= */
+
+/* ---------- Tarjetas contenedoras ---------- */
+
+.constancias-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* ---------- Tablas de constancias ---------- */
+
+.tabla-constancias tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.tabla-constancias tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.08);
+    transform: scale(1.005);
+}
+
+/* Botones dentro de la tabla */
+.tabla-constancias .btn-sm {
+    border-radius: 6px;
+    margin: 0 2px;
+    transition: all 0.2s ease;
+}
+
+.tabla-constancias .btn-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Encabezados de sección ---------- */
+
+.constancias-titulo {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    animation: fadeInDown 0.6s ease-out;
+}
+
+/* ---------- Botón "Volver a Eventos" ---------- */
+
+.btn-volver-eventos {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-volver-eventos:hover {
+    transform: scale(1.02);
+}
+
+/* ---------- Botón "Generar Constancia" ---------- */
+
+.btn-generar-constancia {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-generar-constancia:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(25, 135, 84, 0.4);
+}

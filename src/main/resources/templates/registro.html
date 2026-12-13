@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - EventoITCH</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="registro-body">
+    
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-6">
+                
+                <!-- Botón para regresar al Index -->
+                <div class="mb-3">
+                    <a th:href="@{/}" class="text-decoration-none text-dark fw-bold">
+                        <i class="bi bi-arrow-left-circle-fill"></i> Volver al Inicio
+                    </a>
+                </div>
+
+                <div class="card registro-card">
+                    <div class="card-header text-white text-center registro-header">
+                        <h3 class="mb-0"><i class="bi bi-person-plus-fill"></i> Crear Cuenta</h3>
+                    </div>
+                    <div class="card-body p-4">
+                        
+                        <div th:if="${error}" class="alert alert-danger text-center">
+                            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+                        </div>
+                        
+                        <form th:action="@{/registro/guardar}" method="post">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold text-secondary">Nombre:</label>
+                                    <input type="text" name="nombre" class="form-control" required placeholder="Ej. Juan">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold text-secondary">Apellidos:</label>
+                                    <input type="text" name="apellidos" class="form-control" required placeholder="Ej. Pérez López">
+                                </div>
+                            </div>
+                            
+                            <!-- Número de Control / RFC -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Número de Control / RFC:</label>
+                                <input type="text" name="numeroControlOrfc" class="form-control" required 
+                                       pattern="^([0-9]{8,10}|[LC][0-9]{9,10}|[A-ZÑ&]{4}[0-9]{6}[A-Z0-9]{3})$"
+                                       title="Ingresa un número de control de 8 o 10 dígitos, o un RFC válido (Ej. 22520234 o L22520234)."
+                                       placeholder="Ej. 22520234 o L22520234">
+                                <small class="text-muted">Número de control (8 o 10 dígitos) o RFC.</small>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Email:</label>
+                                <input type="email" name="email" class="form-control" required 
+                                       pattern="^[a-zA-Z0-9._%+-]+@chilpancingo\.tecnm\.mx$"
+                                       title="El correo debe ser institucional (ej. L22520234@chilpancingo.tecnm.mx)."
+                                       placeholder="Ej. L22520234@chilpancingo.tecnm.mx">
+                                <small class="text-muted">Usa tu correo institucional.</small>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold text-secondary">Usuario (para login):</label>
+                                    <input type="text" name="username" class="form-control" required placeholder="Ej. juan_perez">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold text-secondary">Contraseña:</label>
+                                    <input type="password" name="password" class="form-control" required placeholder="Mínimo 6 caracteres" minlength="6">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 mt-2 registro-btn">
+                                Registrarme <i class="bi bi-check-circle-fill"></i>
+                            </button>
+                        </form>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <a th:href="@{/login}" class="text-decoration-none text-success fw-bold">
+                                <i class="bi bi-box-arrow-in-right"></i> ¿Ya tienes cuenta? Inicia sesión
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

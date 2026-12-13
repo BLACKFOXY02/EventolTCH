@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-calendar-event text-primary"></i> Lista de Eventos</h2>
+            <a th:href="@{/evento/nuevoevento}" class="btn btn-primary btn-nuevo-evento">
+                <i class="bi bi-plus-circle"></i> Nuevo Evento
+            </a>
+        </div>
+
+        <div class="card eventos-card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle tabla-eventos">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Descripción</th> 
+                                <th>Categoría</th>
+                                <th>Espacio</th>
+                                <th>Cupo</th>
+                                <th>Aire Libre</th>
+                                <th>Organizador</th>
+                                <th>Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="evt : ${listaEvento}">
+                                <td class="fw-bold text-muted" th:text="${evt.idEvento}"></td>
+                                <td>
+                                    <span class="fw-bold" th:text="${evt.titulo}"></span>
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3"></i> 
+                                        <span th:if="${evt.fechaInicio != null}" th:text="${#temporals.format(evt.fechaInicio, 'dd/MM/yyyy')}"></span>
+                                    </small>
+                                </td>
+                                <td class="text-truncate" style="max-width: 150px;" th:text="${evt.descripcion}"></td> 
+                                <td><span class="badge bg-secondary" th:text="${evt.categoria.nombre}"></span></td>
+                                <td th:text="${evt.espacio.nombre}"></td>
+                                <td><span class="badge bg-dark" th:text="${evt.cupoMaximo} + ' pers.'"></span></td>
+                                <td>
+                                    <span th:if="${evt.esAlAireLibre}" class="badge bg-warning text-dark">Sí</span>
+                                    <span th:if="${!evt.esAlAireLibre}" class="badge bg-secondary">No</span>
+                                </td>
+                                <td>
+                                    <span th:if="${evt.organizador != null}" th:text="${evt.organizador.nombre + ' ' + evt.organizador.apellidos}"></span>
+                                    <span th:if="${evt.organizador == null}" class="text-muted fst-italic">Por asignar</span>
+                                </td>
+                                <td>
+                                    <!-- Colores dinámicos para el estado -->
+                                    <span class="badge" 
+                                          th:classappend="${evt.estado == 'PROGRAMADO' ? 'bg-success' : 
+                                                          evt.estado == 'REPROGRAMADO' ? 'bg-warning text-dark' : 
+                                                          evt.estado == 'CANCELADO' ? 'bg-danger' : 
+                                                          evt.estado == 'FINALIZADO' ? 'bg-secondary' : 'bg-primary'}" 
+                                          th:text="${evt.estado}">
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    
+                                    <a th:if="${evt.estado == 'PROGRAMADO' or evt.estado == 'REPROGRAMADO' or evt.estado == 'CAMBIO_UBICACION' or evt.estado == 'MANTENIDO'}" 
+                                       th:href="@{/inscripcion/nueva/{id}(id=${evt.idEvento})}" 
+                                       class="btn btn-sm btn-success" title="Inscribirse al Evento">
+                                        <i class="bi bi-person-plus"></i>
+                                    </a>
+                                    
+                                    <span th:if="${evt.estado == 'CANCELADO' or evt.estado == 'FINALIZADO' or evt.estado == 'EN_RIESGO'}" 
+                                          class="badge bg-secondary" title="Evento cerrado">
+                                        <i class="bi bi-lock-fill"></i>
+                                    </span>
+
+                                    <a th:href="@{/inscripcion/lista/{id}(id=${evt.idEvento})}" class="btn btn-sm btn-secondary" title="Ver Lista de Inscritos">
+                                        <i class="bi bi-people"></i>
+                                    </a>
+                                    <a th:href="@{/evento/detalle/{id}(id=${evt.idEvento}, origen='lista')}" class="btn btn-sm btn-info text-white" title="Ver Detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a th:href="@{/evento/editar/{id}(id=${evt.idEvento})}" class="btn btn-sm btn-warning" title="Editar Evento Completo">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a th:href="@{/evento/eliminar/{id}(id=${evt.idEvento})}" class="btn btn-sm btn-danger" title="Desactivar"
+                                       onclick="return confirm('¿Estás seguro de desactivar este evento?');">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

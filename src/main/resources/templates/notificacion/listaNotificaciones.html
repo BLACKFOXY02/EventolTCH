@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-bell-fill"></i> Bandeja de Notificaciones</h2>
+            <span class="badge bg-danger fs-6" th:if="${noLeidas > 0}">
+                <span th:text="${noLeidas}"></span> sin leer
+            </span>
+        </div>
+
+        <div class="row">
+            <div class="col-12" th:if="${#lists.isEmpty(notificaciones)}">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <p class="mt-2">No tienes notificaciones por el momento.</p>
+                </div>
+            </div>
+
+            <div class="col-md-8 mx-auto" th:each="noti : ${notificaciones}">
+                <div class="card shadow mb-3" th:classappend="${noti.leido} ? 'bg-light' : 'border-primary'">
+                    <div class="card-header d-flex justify-content-between align-items-center" 
+                         th:classappend="${noti.leido} ? 'bg-secondary text-white' : 'bg-primary text-white'">
+                        <span>
+                            <i class="bi bi-envelope-fill"></i> 
+                            <strong th:text="${noti.titulo}"></strong>
+                        </span>
+                        <small th:text="${#temporals.format(noti.fechaEnvio, 'dd/MM/yyyy HH:mm')}"></small>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text" th:text="${noti.mensaje}"></p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="badge bg-secondary" th:text="${noti.tipo}"></span>
+                            
+                            <!-- Botón para marcar como leída (solo si no está leída) -->
+                            <a th:if="${!noti.leido}" 
+                               th:href="@{/notificacion/marcar/{id}(id=${noti.idNotificacion})}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-check2"></i> Marcar como leída
+                            </a>
+                            <span th:if="${noti.leido}" class="text-muted small">
+                                <i class="bi bi-check2-all"></i> Leída
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

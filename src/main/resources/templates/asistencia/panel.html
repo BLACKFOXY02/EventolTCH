@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-qr-code-scan"></i> Panel de Asistencia</h2>
+            <a th:href="@{/evento/listaevento}" class="btn btn-secondary">Volver a Eventos</a>
+        </div>
+
+        <!-- FORMULARIO DE FILTROS -->
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form th:action="@{/asistencia/panel}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Filtrar por Año:</label>
+                        <select name="anio" class="form-select">
+                            <option value="">Todos los años</option>
+                            <option th:each="a : ${ {2024, 2025, 2026, 2027} }" 
+                                    th:value="${a}" th:text="${a}"
+                                    th:selected="${anioSeleccionado == a}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Filtrar por Mes:</label>
+                        <select name="mes" class="form-select">
+                            <option value="">Todos los meses</option>
+                            <option value="1" th:selected="${mesSeleccionado == 1}">Enero</option>
+                            <option value="2" th:selected="${mesSeleccionado == 2}">Febrero</option>
+                            <option value="3" th:selected="${mesSeleccionado == 3}">Marzo</option>
+                            <option value="4" th:selected="${mesSeleccionado == 4}">Abril</option>
+                            <option value="5" th:selected="${mesSeleccionado == 5}">Mayo</option>
+                            <option value="6" th:selected="${mesSeleccionado == 6}">Junio</option>
+                            <option value="7" th:selected="${mesSeleccionado == 7}">Julio</option>
+                            <option value="8" th:selected="${mesSeleccionado == 8}">Agosto</option>
+                            <option value="9" th:selected="${mesSeleccionado == 9}">Septiembre</option>
+                            <option value="10" th:selected="${mesSeleccionado == 10}">Octubre</option>
+                            <option value="11" th:selected="${mesSeleccionado == 11}">Noviembre</option>
+                            <option value="12" th:selected="${mesSeleccionado == 12}">Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Buscar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-5 mb-4" th:each="tarjeta : ${tarjetas}">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h5 class="mb-1" th:text="${tarjeta['evento'].titulo}"></h5>
+                        
+                        <!-- Fecha del evento -->
+                        <div class="mb-1">
+                            <i class="bi bi-calendar-event"></i>
+                            <span th:text="${tarjeta['evento'].fechaInicio}"></span>
+                        </div>
+
+                        <!-- Hora del evento -->
+                        <span class="badge bg-light text-dark"
+                              th:if="${tarjeta['horaInicio'] != null and tarjeta['horaFin'] != null}">
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${#temporals.format(tarjeta['horaInicio'], 'HH:mm')} + ' - ' + ${#temporals.format(tarjeta['horaFin'], 'HH:mm')}"></span>
+                        </span>
+                    </div>
+
+                    <div class="card-body text-center">
+
+                        <div th:if="${!tarjeta['tieneQr']}">
+                            <p class="text-muted">Aún no se han generado los códigos QR.</p>
+                            <a sec:authorize="hasAnyRole('ADMIN', 'ORGANIZADOR')" 
+							   th:href="@{/asistencia/generarQrs/{id}(id=${tarjeta['evento'].idEvento})}" 
+							   class="btn btn-warning">
+							    <i class="bi bi-qr-code"></i> Generar QRs
+							</a>
+                        </div>
+
+                        <div th:if="${tarjeta['tieneQr']}">
+                            <img th:attr="src='data:image/png;base64,' + ${tarjeta['imagenBase64']}"
+                                 class="img-fluid mb-2" style="max-width: 180px;" alt="QR">
+
+                            <!-- Lista de asistencias (Solo visible para Admin/Org/Docente) -->
+                            <div th:if="${esAdminUOrg}" class="alert alert-info py-2 mt-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong>Asistencias:</strong>
+                                    <span class="badge bg-primary rounded-pill fs-6" th:text="${tarjeta['totalAsistentes']}"></span>
+                                </div>
+                                <hr class="my-1">
+                                <div class="text-start" style="max-height: 120px; overflow-y: auto;">
+                                    <small th:if="${#lists.isEmpty(tarjeta['listaAsistencias'])}" class="text-muted fst-italic">
+                                        Nadie ha registrado asistencia aún.
+                                    </small>
+                                    <ul class="list-unstyled mb-0">
+                                        <li th:each="asis : ${tarjeta['listaAsistencias']}" class="border-bottom py-1">
+                                            <i class="bi bi-person-check-fill text-success"></i>
+                                            <span th:text="${asis.inscripcion.estudiante}" class="fw-bold small"></span>
+                                            <br>
+                                            <small class="text-muted" style="font-size: 0.75rem;">
+                                                <i class="bi bi-clock"></i>
+                                                <span th:text="${#temporals.format(asis.fechaHoraEntrada, 'HH:mm')}"></span>
+                                                | <span th:text="${asis.metodoValidacion}"></span>
+                                            </small>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- BOTÓN DE ASISTENCIA MANUAL (Solo Admin/Org) -->
+                            <a th:if="${esAdminUOrg}" th:href="@{/asistencia/escanear/{hash}(hash=${tarjeta['qr'].codigoHash})}"
+                               class="btn btn-primary btn-sm w-100 mt-2">
+                                <i class="bi bi-person-fill-add"></i> Asistencia Manual (Alumnos)
+                            </a>
+
+                            <!-- BOTÓN DE AUTO-REGISTRO (Docente, Org o Admin Y SOLO SI ESTÁ INSCRITO) -->
+                            <a sec:authorize="hasAnyRole('ADMIN', 'ORGANIZADOR', 'DOCENTE')"
+                               th:if="${tarjeta['usuarioEstaInscrito'] == true}"
+                               th:href="@{/asistencia/auto-registrar/{hash}(hash=${tarjeta['qr'].codigoHash})}"
+                               class="btn btn-success btn-sm w-100 mt-2">
+                                <i class="bi bi-person-check-fill"></i> Marcar mi Asistencia (Staff)
+                            </a>
+
+                            <!-- AVISO SI ES STAFF PERO NO ESTÁ INSCRITO -->
+                            <div sec:authorize="hasAnyRole('ADMIN', 'ORGANIZADOR', 'DOCENTE')"
+                                 th:if="${tarjeta['usuarioEstaInscrito'] == false}"
+                                 class="alert alert-warning py-1 mt-2 small">
+                                <i class="bi bi-exclamation-triangle-fill"></i> No estás inscrito en este evento.
+                            </div>
+                            
+                            <!-- BOTÓN DE REGISTRO PARA ALUMNOS/INVITADOS -->
+                            <a th:if="${!esAdminUOrg}" th:href="@{/asistencia/escanear/{hash}(hash=${tarjeta['qr'].codigoHash})}"
+                               class="btn btn-success btn-sm w-100 mt-2">
+                                <i class="bi bi-check-circle"></i> Registrar mi Asistencia
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">Registrar Nueva Categoría</h4>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/categoria/guardar}" th:object="${categoria}" method="post">
+                            
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label">Nombre de la Categoría:</label>
+                                <input type="text" class="form-control" id="nombre" th:field="*{nombre}" required placeholder="Ej. Académico, Deportivo...">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="descripcion" class="form-label">Descripción:</label>
+                                <textarea class="form-control" id="descripcion" th:field="*{descripcion}" rows="3" required></textarea>
+                            </div>
+
+                            <!-- Regresamos al input de color original -->
+                            <div class="mb-3">
+                                <label for="colorIdentificador" class="form-label">Color Identificador:</label>
+                                <input type="color" class="form-control form-control-color" id="colorIdentificador" th:field="*{colorIdentificador}" title="Elige un color">
+                            </div>
+
+                            <!-- Campo oculto para el estado por defecto -->
+                            <input type="hidden" th:field="*{estado}" value="1">
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a th:href="@{/categoria/listacategoria}" class="btn btn-secondary">Cancelar</a>
+                                <button type="submit" class="btn btn-success">Guardar Categoría</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+</body>
+</html>

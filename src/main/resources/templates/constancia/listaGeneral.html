@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-file-earmark-pdf-fill"></i> Todas las Constancias</h2>
+            <a th:href="@{/evento/listaevento}" class="btn btn-secondary btn-volver-eventos">Volver a Eventos</a>
+        </div>
+
+        <div class="card shadow constancias-card">
+            <div class="card-body">
+                <table class="table table-hover align-middle tabla-constancias">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Folio</th>
+                            <th>Estudiante</th>
+                            <th>Evento</th>
+                            <th>Fecha de Emisión</th>
+                            <th>Archivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="con : ${constancias}">
+                            <td th:text="${con.folioUnico}"></td>
+                            <td th:text="${con.estudiante}"></td>
+                            <td th:text="${con.evento.titulo}"></td>
+                            <td th:text="${con.fechaEmision}"></td>
+                            <td>
+                                <a th:href="@{/imagenes/{archivo}(archivo=${con.urlDocumentoPDF})}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-pdf"></i> Ver PDF
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(constancias)}">
+                            <td colspan="5" class="text-center text-muted">No hay constancias generadas aún.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <main class="container mt-5 flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white text-center">
+                        <h4>Resultado del Registro</h4>
+                    </div>
+                    <div class="card-body text-center">
+                        
+                        <div th:if="${mensaje != null}">
+                            <h5 th:text="${mensaje}" class="mb-3"></h5>
+                            
+                            <div th:if="${mensaje.contains('éxito')}">
+                                <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                                <p class="mt-3 fs-5">¡Bienvenido, <span th:text="${nombreEstudiante}"></span>!</p>
+                            </div>
+                            <div th:if="${!mensaje.contains('éxito')}">
+                                <i class="bi bi-x-circle-fill text-danger" style="font-size: 5rem;"></i>
+                            </div>
+                        </div>
+                        
+                        <a th:href="@{/asistencia/panel}" class="btn btn-secondary mt-4">Volver al Panel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+</body>
+</html>

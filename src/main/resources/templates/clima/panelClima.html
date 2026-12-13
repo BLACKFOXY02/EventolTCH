@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layouts/header :: head}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header th:replace="~{layouts/header :: navbar}"></header>
+
+    <main class="container mt-5 flex-grow-1">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-cloud-sun-fill"></i> Panel de Clima</h2>
+            <a th:href="@{/evento/listaevento}" class="btn btn-secondary">Volver a Eventos</a>
+        </div>
+
+        <!-- BLOQUE 1: Clima Actual de la Ciudad -->
+        <div class="card shadow mb-5 border-primary" th:if="${climaActual != null}">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-geo-alt-fill"></i> Clima Actual en Chilpancingo</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <!-- Clase animada agregada -->
+                        <h1 class="display-1 clima-icon-anim"
+                            th:text="${climaActual['temperatura'] != null ? #numbers.formatDecimal(climaActual['temperatura'], 1, 1) + '°C' : '--°C'}"></h1>
+                        <h4 th:text="${climaActual['condicion'] != null ? climaActual['condicion'] : 'Sin condición'}"
+                            class="text-primary"></h4>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-droplet-fill fs-3"></i>
+                                    <h5>Probabilidad de Lluvia</h5>
+                                    <h3 th:text="${climaActual['probabilidadLluvia'] != null ? climaActual['probabilidadLluvia'] + '%' : '--%'}"></h3>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="alert alert-secondary">
+                                    <i class="bi bi-wind fs-3"></i>
+                                    <h5>Velocidad del Viento</h5>
+                                    <h3 th:text="${climaActual['velocidadViento'] != null ? climaActual['velocidadViento'] + ' km/h' : '-- km/h'}"></h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BLOQUE 2: Todos los Eventos y su Riesgo -->
+        <h3 class="mb-3"><i class="bi bi-calendar-event"></i> Eventos y su Clima</h3>
+
+        <div class="row" th:if="${tarjetas != null and !#lists.isEmpty(tarjetas)}">
+            <div class="col-md-4 mb-4" th:each="tarjeta : ${tarjetas}">
+                <!-- Clase animada agregada -->
+                <div class="card shadow h-100 clima-card"
+                     th:classappend="${tarjeta['clima'] != null and tarjeta['clima'].alertaRiesgo} ? 'border-danger' : 'border-success'">
+
+                    <div class="card-header text-white text-center"
+                         th:classappend="${tarjeta['clima'] != null and tarjeta['clima'].alertaRiesgo} ? 'bg-danger' : 'bg-success'">
+                        <h5 th:text="${tarjeta['evento'] != null ? tarjeta['evento'].titulo : 'Evento'}"></h5>
+
+                        <span class="badge" 
+                              th:classappend="${tarjeta['evento'].esAlAireLibre} ? 'bg-warning text-dark' : 'bg-secondary'"
+                              th:text="${tarjeta['evento'].esAlAireLibre} ? 'Al Aire Libre' : 'En Edificio'">
+                        </span>
+
+                        <small th:if="${tarjeta['horaInicio'] != null and tarjeta['horaFin'] != null}" class="d-block mt-1">
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${#temporals.format(tarjeta['horaInicio'], 'HH:mm')} + ' - ' + ${#temporals.format(tarjeta['horaFin'], 'HH:mm')}"></span>
+                        </small>
+                    </div>
+
+                    <div class="card-body text-center">
+
+                        <!-- Si aún no hay clima para este evento -->
+                        <div th:if="${tarjeta['clima'] == null}">
+                            <p class="text-muted">Sin datos climáticos.</p>
+                            <a th:href="@{/clima/consultar/{id}(id=${tarjeta['evento'].idEvento})}" class="btn btn-primary">
+                                <i class="bi bi-cloud-sun"></i> Consultar Clima
+                            </a>
+                        </div>
+
+                        <!-- Si ya hay clima guardado -->
+                        <div th:if="${tarjeta['clima'] != null}">
+                            <h2 th:text="${tarjeta['clima'].temperatura != null ? #numbers.formatDecimal(tarjeta['clima'].temperatura, 1, 1) + '°C' : '--°C'}"></h2>
+                            <p th:text="${tarjeta['clima'].condicionClimatica}"></p>
+
+                            <div class="alert" th:classappend="${tarjeta['clima'].alertaRiesgo} ? 'alert-danger' : 'alert-success'">
+                                <h6 th:if="${tarjeta['clima'].alertaRiesgo}">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> ¡Riesgo Climático!
+                                </h6>
+                                <h6 th:if="${!tarjeta['clima'].alertaRiesgo}">
+                                    <i class="bi bi-check-circle-fill"></i> Clima Favorable
+                                </h6>
+                                <small th:text="${tarjeta['clima'].probabilidadLluvia} + '% de lluvia'"></small>
+                            </div>
+
+                            <!-- BOTONES DE DECISIÓN (Solo si hay riesgo y el usuario es Admin/Organizador) -->
+                            <div th:if="${tarjeta['clima'].alertaRiesgo}" 
+                                 sec:authorize="hasAnyRole('ADMIN', 'ORGANIZADOR')"
+                                 class="d-grid gap-2">
+                                <button class="btn btn-warning btn-sm" 
+                                        th:onclick="'cambiarEstado(' + ${tarjeta['evento'].idEvento} + ', ''MANTENIDO'')'">
+                                    <i class="bi bi-check-circle"></i> Mantener Evento
+                                </button>
+                                <button class="btn btn-info btn-sm" 
+                                        th:onclick="'irAEditar(' + ${tarjeta['evento'].idEvento} + ', ''ubicacion'')'">
+                                    <i class="bi bi-geo-alt"></i> Cambiar Ubicación
+                                </button>
+                                <button class="btn btn-primary btn-sm" 
+                                        th:onclick="'irAEditar(' + ${tarjeta['evento'].idEvento} + ', ''reprogramar'')'">
+                                    <i class="bi bi-calendar-event"></i> Reprogramar
+                                </button>
+                                <button class="btn btn-danger btn-sm" 
+                                        th:onclick="'cambiarEstado(' + ${tarjeta['evento'].idEvento} + ', ''CANCELADO'')'">
+                                    <i class="bi bi-x-circle"></i> Cancelar Evento
+                                </button>
+                            </div>
+
+                            <!-- Botón de actualizar clima -->
+                            <a th:href="@{/clima/consultar/{id}(id=${tarjeta['evento'].idEvento})}" class="btn btn-outline-primary btn-sm w-100 mt-2">
+                                <i class="bi bi-arrow-clockwise"></i> Actualizar Clima
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layouts/footer :: footer}"></footer>
+
+    <!-- Formulario oculto para cambiar el estado sin salir del panel -->
+    <form id="formEstadoOculto" th:action="@{/evento/guardarEstado}" method="post" style="display: none;">
+        <input type="hidden" name="idEvento" id="hiddenIdEvento">
+        <input type="hidden" name="estado" id="hiddenEstado">
+    </form>
+
+    <script>
+        // Función para cambiar el estado (Mantener o Cancelar) directamente
+        function cambiarEstado(idEvento, nuevoEstado) {
+            if (confirm('¿Estás seguro de cambiar el estado a ' + nuevoEstado + '?')) {
+                document.getElementById('hiddenIdEvento').value = idEvento;
+                document.getElementById('hiddenEstado').value = nuevoEstado;
+                document.getElementById('formEstadoOculto').submit();
+            }
+        }
+
+        // Función para redirigir al formulario de edición con la acción específica
+        function irAEditar(idEvento, accion) {
+            window.location.href = '/evento/editar/' + idEvento + '?accion=' + accion;
+        }
+
+        // Recargar la página cada 60 segundos para actualizar el clima
+        setTimeout(function() {
+            window.location.reload();
+        }, 60000);
+    </script>
+</body>
+</html>
