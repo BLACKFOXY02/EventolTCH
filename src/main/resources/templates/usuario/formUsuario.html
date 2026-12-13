@@ -47,7 +47,7 @@
 									    <option value="ESTUDIANTE" th:selected="${usuario.tipoUsuario == 'ESTUDIANTE'}">Estudiante</option>
 									    <option value="DOCENTE" th:selected="${usuario.tipoUsuario == 'DOCENTE'}">Docente</option>
 									    <option value="ORGANIZADOR" th:selected="${usuario.tipoUsuario == 'ORGANIZADOR'}">Organizador</option>
-									    <option value="ADMINISTRADOR" th:selected="${usuario.tipoUsuario == 'ADMINISTRADOR'}">Administrador</option>
+									    <option value="ADMIN" th:selected="${usuario.tipoUsuario == 'ADMINISTRADOR' || usuario.tipoUsuario == 'ADMIN'}">Administrador</option>
 									</select>
                             </div>
 

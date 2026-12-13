@@ -38,7 +38,7 @@ public class UsuarioController {
         model.addAttribute("usuario", usuario);
         
         // Pasamos los roles disponibles para el select
-        List<String> roles = Arrays.asList("ESTUDIANTE", "DOCENTE", "ORGANIZADOR", "ADMINISTRADOR");
+        List<String> roles = Arrays.asList("ESTUDIANTE", "DOCENTE", "ORGANIZADOR", "ADMIN");
         model.addAttribute("roles", roles);
         
         return "usuario/formUsuario"; // templates/usuario/formUsuario.html
