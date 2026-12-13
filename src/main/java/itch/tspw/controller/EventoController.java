@@ -312,11 +312,13 @@ public class EventoController {
             return "redirect:/evento/listaevento";
         }
 
-        // 5. BLOQUE DE NUEVO EVENTO
+        // 5. BLOQUE DE NUEVO EVENTO (CORREGIDO)
         evento.setEstado("PROGRAMADO");
         evento.setFechaInicio(fechaInicio);
         evento.setFechaFin(fechaFin);
         eventoService.guardarEvento(evento);
+
+        boolean hayConflicto = false; // Bandera para saber si falló la agenda
 
         LocalDate diaActual = fechaInicio;
         while (!diaActual.isAfter(fechaFin)) {
@@ -337,9 +339,8 @@ public class EventoController {
             }
 
             if (!agendaService.verificarDisponibilidad(nuevaAgenda)) {
-                eventoService.eliminarEvento(evento.getIdEvento()); 
-                attributes.addFlashAttribute("error", "El espacio está ocupado el día " + diaActual + " en el horario seleccionado.");
-                return "redirect:/evento/nuevoevento"; 
+                hayConflicto = true;
+                break; // Salimos del bucle si hay choque
             }
 
             nuevaAgenda.setEvento(evento);
@@ -347,6 +348,13 @@ public class EventoController {
             agendaService.guardarAgenda(nuevaAgenda);
 
             diaActual = diaActual.plusDays(1);
+        }
+
+        // Si hubo choque, borramos el evento a medias y avisamos
+        if (hayConflicto) {
+            eventoService.eliminarEvento(evento.getIdEvento()); 
+            attributes.addFlashAttribute("error", "El espacio está ocupado en el horario seleccionado.");
+            return "redirect:/evento/nuevoevento"; 
         }
 
         attributes.addFlashAttribute("msg", "Evento registrado y agendado correctamente.");
