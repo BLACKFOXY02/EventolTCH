@@ -29,7 +29,8 @@
                         <form id="formEvento" th:action="@{/evento/guardar}" th:object="${evento}" method="post">
                             
                             <input type="hidden" th:field="*{idEvento}">
-                            <input type="hidden" name="estado" th:value="${evento.estado}">
+                            <!-- CORRECCIÓN AQUÍ: Si el estado es nulo, envía PROGRAMADO por defecto -->
+                            <input type="hidden" name="estado" th:value="${evento.estado != null ? evento.estado : 'PROGRAMADO'}">
 
                             <div class="mb-3">
                                 <label for="titulo" class="form-label fw-bold text-secondary">Título del Evento:</label>
