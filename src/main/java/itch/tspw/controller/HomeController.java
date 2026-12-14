@@ -65,7 +65,9 @@ public class HomeController {
 
         // 2. Filtro los eventos: solo los que no han finalizado y no están cancelados
         List<Evento> eventosFiltrados = todosLosEventos.stream()
-        		.filter(evt -> !evt.getFechaFin().isBefore(LocalDate.now(java.time.ZoneId.of("America/Mexico_City"))))
+                // CORRECCIÓN: Evitamos NullPointerException si la fecha de fin es nula
+                .filter(evt -> evt.getFechaFin() != null) 
+                .filter(evt -> !evt.getFechaFin().isBefore(LocalDate.now(java.time.ZoneId.of("America/Mexico_City"))))
                 .filter(evt -> !"CANCELADO".equals(evt.getEstado()) && !"FINALIZADO".equals(evt.getEstado()))
                 .collect(Collectors.toList());
 
