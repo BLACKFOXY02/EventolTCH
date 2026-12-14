@@ -128,7 +128,7 @@ public class AsistenciaController {
                     tarjeta.put("listaAsistencias", listaAsistencias);
                     tarjeta.put("totalAsistentes", listaAsistencias.size());
 
-                    // NUEVO: Verifico si el usuario logueado (Staff) está inscrito en este evento
+                    // Verifico si el usuario logueado (Staff) está inscrito en este evento
                     boolean usuarioEstaInscrito = false;
                     String username = authentication.getName();
                     Usuario usuarioLogueado = repoUsuario.findAll().stream()
@@ -220,7 +220,12 @@ public class AsistenciaController {
                     if (ahora.isAfter(inicioEvento.minusMinutes(30)) && ahora.isBefore(finEvento)) {
                         puedeVerQr = true;
                         
-                        CodigoQR qrDelDia = repoQr.findByEventoIdEventoAndFechaGeneracion(ins.getEvento().getIdEvento(), LocalDate.now()).orElse(null);
+                        // CORRECCIÓN: Buscamos cualquier QR generado para el evento, sin importar la fecha
+                        List<CodigoQR> qrsEvento = repoQr.findByEventoIdEvento(ins.getEvento().getIdEvento());
+                        CodigoQR qrDelDia = null;
+                        if (qrsEvento != null && !qrsEvento.isEmpty()) {
+                            qrDelDia = qrsEvento.get(0);
+                        }
                         
                         if (qrDelDia != null) {
                             String ipLocal = "192.168.0.6"; 
