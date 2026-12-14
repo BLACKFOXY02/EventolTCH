@@ -52,7 +52,7 @@
 
                     <div class="card-footer bg-white border-top-0 d-flex flex-column gap-2">
                         
-                        <!-- CONDICIÓN ACTUALIZADA: Permite inscribirse en más estados -->
+                        <!--  Permite inscribirse en más estados -->
                         <div th:if="${evt.estado == 'PROGRAMADO' or evt.estado == 'REPROGRAMADO' or evt.estado == 'CAMBIO_UBICACION' or evt.estado == 'MANTENIDO'}">
                             
                             <!-- BOTONES PARA NO LOGUEADOS -->
@@ -74,7 +74,8 @@
                                         <i class="bi bi-person-badge"></i> Solicitar Entrada como Invitado
                                     </a>
                                     
-                                    <a th:if="${misEventosIds != null && misEventosIds.contains(evt.idEvento) && estadosInscripciones[evt.idEvento] == 'INSCRITO'}" 
+                                    <!--  Validar que la lista no esté vacía antes de acceder al índice -->
+                                    <a th:if="${misInscripcionesIds != null && !#lists.isEmpty(misInscripcionesIds) && misEventosIds != null && misEventosIds.contains(evt.idEvento) && estadosInscripciones[evt.idEvento] == 'INSCRITO'}" 
                                        th:href="@{/inscripcion/cancelar-index/{id}(id=${misInscripcionesIds[iter.index]})}" 
                                        class="btn btn-danger w-100"
                                        onclick="return confirm('¿Estás seguro de cancelar tu inscripción a este evento?');">
@@ -94,7 +95,8 @@
                                         <i class="bi bi-person-plus"></i> Inscribirme
                                     </a>
 
-                                    <a th:if="${misEventosIds != null && misEventosIds.contains(evt.idEvento)}" 
+                                    <!-- Validar que la lista no esté vacía antes de acceder al índice -->
+                                    <a th:if="${misInscripcionesIds != null && !#lists.isEmpty(misInscripcionesIds) && misEventosIds != null && misEventosIds.contains(evt.idEvento)}" 
                                        th:href="@{/inscripcion/cancelar-index/{id}(id=${misInscripcionesIds[iter.index]})}" 
                                        class="btn btn-danger w-100"
                                        onclick="return confirm('¿Estás seguro de cancelar tu inscripción a este evento?');">
