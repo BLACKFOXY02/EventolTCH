@@ -61,18 +61,18 @@
                                     <span th:if="${evt.organizador == null}" class="text-muted fst-italic">Por asignar</span>
                                 </td>
                                 <td>
-                                    <!-- Colores dinámicos para el estado -->
+                                    <!-- CORRECCIÓN: Si el estado es nulo, lo tratamos como PROGRAMADO visualmente -->
                                     <span class="badge" 
-                                          th:classappend="${evt.estado == 'PROGRAMADO' ? 'bg-success' : 
+                                          th:classappend="${evt.estado == 'PROGRAMADO' or evt.estado == null ? 'bg-success' : 
                                                           evt.estado == 'REPROGRAMADO' ? 'bg-warning text-dark' : 
                                                           evt.estado == 'CANCELADO' ? 'bg-danger' : 
                                                           evt.estado == 'FINALIZADO' ? 'bg-secondary' : 'bg-primary'}" 
-                                          th:text="${evt.estado}">
+                                          th:text="${evt.estado != null ? evt.estado : 'PROGRAMADO'}">
                                     </span>
                                 </td>
                                 <td class="text-center">
                                     
-                                    <a th:if="${evt.estado == 'PROGRAMADO' or evt.estado == 'REPROGRAMADO' or evt.estado == 'CAMBIO_UBICACION' or evt.estado == 'MANTENIDO'}" 
+                                    <a th:if="${evt.estado == 'PROGRAMADO' or evt.estado == 'REPROGRAMADO' or evt.estado == 'CAMBIO_UBICACION' or evt.estado == 'MANTENIDO' or evt.estado == null}" 
                                        th:href="@{/inscripcion/nueva/{id}(id=${evt.idEvento})}" 
                                        class="btn btn-sm btn-success" title="Inscribirse al Evento">
                                         <i class="bi bi-person-plus"></i>
