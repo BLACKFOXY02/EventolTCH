@@ -3,6 +3,7 @@ package itch.tspw.controller;
 import java.time.DayOfWeek; 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -122,8 +123,10 @@ public class EventoController {
             Authentication authentication, 
             RedirectAttributes attributes) {
 
-        // 1. Valido que las fechas y horas sean coherentes
-        if (fechaInicio.isBefore(LocalDate.now())) {
+        // 1. Valido que las fechas y horas sean coherentes usando la zona de México
+        LocalDate hoyEnMexico = LocalDate.now(ZoneId.of("America/Mexico_City"));
+        
+        if (fechaInicio.isBefore(hoyEnMexico)) {
             attributes.addFlashAttribute("error", "No puedes agendar un evento en una fecha pasada.");
             return "redirect:/evento/nuevoevento"; 
         }
@@ -178,7 +181,7 @@ public class EventoController {
                 evento.setEstado("REPROGRAMADO");
             } else if (fechasCambiaron) {
                 evento.setEstado("REPROGRAMADO");
-                if ("FINALIZADO".equals(eventoOriginal.getEstado()) && fechaInicio.isAfter(LocalDate.now())) {
+                if ("FINALIZADO".equals(eventoOriginal.getEstado()) && fechaInicio.isAfter(hoyEnMexico)) {
                     evento.setEstado("PROGRAMADO");
                 }
             } else if (espacioCambio) {
