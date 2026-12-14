@@ -1,6 +1,7 @@
 package itch.tspw.service.jpa;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,8 +40,11 @@ public class EventoServiceJpa implements IEventoService {
                 // Combino la fecha y hora de fin de esa última agenda
                 LocalDateTime finEvento = LocalDateTime.of(ultimaAgenda.getFecha(), ultimaAgenda.getHoraFin());
                 
-                // Si la hora actual ya pasó o es igual a la hora de fin, marco el evento como FINALIZADO
-                if (LocalDateTime.now().isAfter(finEvento) || LocalDateTime.now().isEqual(finEvento)) {
+                // CORRECCIÓN: Obtengo la hora actual en la zona de México
+                LocalDateTime ahoraEnMexico = LocalDateTime.now(ZoneId.of("America/Mexico_City"));
+
+                // Si la hora actual (en México) ya pasó o es igual a la hora de fin, marco el evento como FINALIZADO
+                if (ahoraEnMexico.isAfter(finEvento) || ahoraEnMexico.isEqual(finEvento)) {
                     evento.setEstado("FINALIZADO");
                     repoEvento.save(evento);
                 }
