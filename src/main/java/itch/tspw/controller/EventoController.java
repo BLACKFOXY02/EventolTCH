@@ -360,6 +360,13 @@ public class EventoController {
             return "redirect:/evento/nuevoevento"; 
         }
 
+        // 🔥 GENERACIÓN AUTOMÁTICA DE QRs AL CREAR EL EVENTO 🔥
+        try {
+            asistenciaService.generarQrsDelEvento(evento);
+        } catch (Exception e) {
+            System.out.println("Error al generar QRs automáticos: " + e.getMessage());
+        }
+
         attributes.addFlashAttribute("msg", "Evento registrado y agendado correctamente.");
         return "redirect:/evento/listaevento";
     }

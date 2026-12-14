@@ -217,22 +217,21 @@ public class AsistenciaController {
                     fila.put("horaInicio", primeraAgenda.getHoraInicio());
                     fila.put("horaFin", ultimaAgenda.getHoraFin());
                     
-                    if (ahora.isAfter(inicioEvento.minusMinutes(30)) && ahora.isBefore(finEvento)) {
-                        puedeVerQr = true;
-                        
-                        // CORRECCIÓN: Buscamos cualquier QR generado para el evento, sin importar la fecha
-                        List<CodigoQR> qrsEvento = repoQr.findByEventoIdEvento(ins.getEvento().getIdEvento());
-                        CodigoQR qrDelDia = null;
-                        if (qrsEvento != null && !qrsEvento.isEmpty()) {
-                            qrDelDia = qrsEvento.get(0);
-                        }
-                        
-                        if (qrDelDia != null) {
-                            String ipLocal = "192.168.0.6"; 
-                            String urlCompleta = "http://" + ipLocal + ":8080/asistencia/escanear/" + qrDelDia.getCodigoHash();
-                            imagenBase64 = asistenciaService.generarImagenQrBase64(urlCompleta);
-                            fila.put("qr", qrDelDia);
-                        }
+                    // CORRECCIÓN: Quitamos la validación de la hora para que el alumno siempre pueda ver el QR
+                    puedeVerQr = true;
+                    
+                    // Buscamos cualquier QR generado para el evento, sin importar la fecha
+                    List<CodigoQR> qrsEvento = repoQr.findByEventoIdEvento(ins.getEvento().getIdEvento());
+                    CodigoQR qrDelDia = null;
+                    if (qrsEvento != null && !qrsEvento.isEmpty()) {
+                        qrDelDia = qrsEvento.get(0);
+                    }
+                    
+                    if (qrDelDia != null) {
+                        String ipLocal = "192.168.0.6"; 
+                        String urlCompleta = "http://" + ipLocal + ":8080/asistencia/escanear/" + qrDelDia.getCodigoHash();
+                        imagenBase64 = asistenciaService.generarImagenQrBase64(urlCompleta);
+                        fila.put("qr", qrDelDia);
                     }
                 }
                 
