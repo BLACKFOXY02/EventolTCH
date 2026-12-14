@@ -18,30 +18,24 @@ import itch.tspw.repository.UsuarioRepository;
 import itch.tspw.service.IEventoService;
 import itch.tspw.service.IInscripcionService;
 
-// Le indico a Spring que esta clase es un controlador web
 @Controller
 public class HomeController {
 
-    // Inyecto el servicio de eventos para obtener la lista de eventos
     @Autowired
     private IEventoService eventoService;
     
-    // Inyecto el servicio de inscripciones para saber en qué eventos está inscrito el usuario
     @Autowired
     private IInscripcionService inscripcionService;
     
-    // Inyecto el repositorio de usuarios para buscar al usuario logueado
     @Autowired
     private UsuarioRepository repoUsuario;
 
-    // Método auxiliar para verificar si el usuario está autenticado (no es anónimo)
     private boolean estaAutenticado(Authentication authentication) {
         return authentication != null
                 && authentication.isAuthenticated()
                 && !"anonymousUser".equals(authentication.getPrincipal());
     }
 
-    // Ruta raíz: si el usuario está logueado, muestra el index; si no, lo redirige al host
     @GetMapping("/")
     public String inicio(Model model, Authentication authentication) {
         if (!estaAutenticado(authentication)) {
@@ -51,21 +45,18 @@ public class HomeController {
         return "index";
     }
 
-    // Ruta del host: muestra el index tanto para usuarios logueados como para invitados
     @GetMapping("/host")
     public String host(Model model, Authentication authentication) {
         cargarDatosHome(model, authentication);
         return "index";
     }
 
-    // Método auxiliar para cargar los eventos y las inscripciones del usuario en el modelo
     private void cargarDatosHome(Model model, Authentication authentication) {
         // 1. Obtengo todos los eventos
         List<Evento> todosLosEventos = eventoService.buscarTodosEventos();
 
         // 2. Filtro los eventos: solo los que no han finalizado y no están cancelados
         List<Evento> eventosFiltrados = todosLosEventos.stream()
-                // CORRECCIÓN: Evitamos NullPointerException si la fecha de fin es nula
                 .filter(evt -> evt.getFechaFin() != null) 
                 .filter(evt -> !evt.getFechaFin().isBefore(LocalDate.now(java.time.ZoneId.of("America/Mexico_City"))))
                 .filter(evt -> !"CANCELADO".equals(evt.getEstado()) && !"FINALIZADO".equals(evt.getEstado()))
@@ -77,40 +68,38 @@ public class HomeController {
         if (estaAutenticado(authentication)) {
             String username = authentication.getName();
 
-            // Busco al usuario en la base de datos por su username
             Usuario usuarioLogueado = repoUsuario.findAll().stream()
                     .filter(u -> u.getAutenticacion() != null && username.equals(u.getAutenticacion().getUsername()))
                     .findFirst().orElse(null);
 
             if (usuarioLogueado != null) {
-                // Armo el nombre completo igual que se guarda en las inscripciones
-                String nombreCompleto = usuarioLogueado.getNombre() + " " + usuarioLogueado.getApellidos()
-                        + " (" + usuarioLogueado.getNumeroControlOrfc() + ")";
+                // Armo el nombre completo (con validación de nulos para evitar errores)
+                String nom = usuarioLogueado.getNombre() != null ? usuarioLogueado.getNombre() : "";
+                String ape = usuarioLogueado.getApellidos() != null ? usuarioLogueado.getApellidos() : "";
+                String num = usuarioLogueado.getNumeroControlOrfc() != null ? usuarioLogueado.getNumeroControlOrfc() : "";
+                String nombreCompleto = nom + " " + ape + " (" + num + ")";
 
                 // Busco todas las inscripciones del usuario que no estén canceladas
                 List<Inscripcion> misInscripciones = inscripcionService.buscarTodasInscripciones().stream()
-                        .filter(i -> i.getEstudiante().equals(nombreCompleto) && !"CANCELADO".equals(i.getEstado()))
+                        .filter(i -> i.getEstudiante() != null && i.getEstudiante().equals(nombreCompleto) && !"CANCELADO".equals(i.getEstado()))
                         .collect(Collectors.toList());
 
-                // Extraigo los IDs de los eventos y las inscripciones
-                List<Integer> misEventosIds = misInscripciones.stream()
-                        .map(i -> i.getEvento().getIdEvento())
-                        .collect(Collectors.toList());
+                // 4. CREACIÓN DE MAPAS (La solución definitiva)
+                // Mapa 1: idEvento -> idInscripcion (Para el botón de cancelar)
+                Map<Integer, Integer> mapaInscripcionesIds = misInscripciones.stream()
+                        .collect(Collectors.toMap(
+                            i -> i.getEvento().getIdEvento(), 
+                            i -> i.getIdInscripcion()
+                        ));
 
-                List<Integer> misInscripcionesIds = misInscripciones.stream()
-                        .map(i -> i.getIdInscripcion())
-                        .collect(Collectors.toList());
-                
-                // Creo un mapa con el estado de cada inscripción (INSCRITO, PENDIENTE_APROBACION, etc.)
+                // Mapa 2: idEvento -> estado (Para saber si mostrar el botón o el mensaje)
                 Map<Integer, String> estadosInscripciones = misInscripciones.stream()
                         .collect(Collectors.toMap(
                             i -> i.getEvento().getIdEvento(), 
                             i -> i.getEstado()
                         ));
 
-                // Envío estos datos a la vista para que sepa qué botones mostrar
-                model.addAttribute("misEventosIds", misEventosIds);
-                model.addAttribute("misInscripcionesIds", misInscripcionesIds);
+                model.addAttribute("mapaInscripcionesIds", mapaInscripcionesIds);
                 model.addAttribute("estadosInscripciones", estadosInscripciones);
             }
         }
